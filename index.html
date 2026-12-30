@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 John Beimfohr. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For Juniper — Saturday bread map</title>
+  <style>
+    :root { --bg:#2a211c; --cream:#f6ead7; --ink:#2a211c; --berry:#9b3d4a; --leaf:#3f6b4e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Georgia, "Times New Roman", serif; background: radial-gradient(circle at top, #4a342c, var(--bg)); color: var(--cream); min-height:100vh; }
+    main { max-width: 720px; margin: 0 auto; padding: 1.2rem; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0.2rem 0; }
+    .card { background: var(--cream); color: var(--ink); border-radius: 18px; padding: 1rem 1.1rem; margin: 0.9rem 0; }
+    button { font: inherit; border:0; border-radius: 999px; padding: 0.65rem 1rem; background: var(--berry); color: white; cursor: pointer; }
+    button.alt { background: var(--leaf); }
+    .loaf { display:flex; justify-content:space-between; gap:0.6rem; padding:0.55rem 0; border-bottom:1px solid #e4d3bb; }
+    .muted { color:#6b5a4c; }
+    .pill { display:inline-block; background:#efe0cc; border-radius:999px; padding:0.15rem 0.55rem; font-size:0.85rem; }
+    svg { width: 88px; height: 88px; }
+    header { display:flex; gap:0.8rem; align-items:center; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 88 88" aria-hidden="true">
+        <circle cx="44" cy="44" r="42" fill="#f6ead7"/>
+        <ellipse cx="44" cy="50" rx="26" ry="16" fill="#c9844a"/>
+        <path d="M22 48c8-16 36-16 44 0" fill="none" stroke="#8a4b28" stroke-width="3"/>
+        <circle cx="34" cy="46" r="2" fill="#8a4b28"/>
+        <circle cx="50" cy="44" r="2" fill="#8a4b28"/>
+      </svg>
+      <div>
+        <div class="pill">A small gift for Juniper Hale</div>
+        <h1>Saturday bread map</h1>
+      </div>
+    </header>
+    <p>Juniper, you always order the sesame rye, then pretend you might try something new. This page keeps the neighborhood bakeries you already like, and a short list for the walk.</p>
+    <section class="card">
+      <h2>This Saturday</h2>
+      <p id="plan" class="muted">Pick a bakery and the page will write a tiny plan: loaf, drink, and the joke you told at the river bench.</p>
+      <div class="loaf"><span><strong>Hearth & Rye</strong><br><span class="muted">Sesame rye, still warm at 8:10</span></span><button data-shop="Hearth & Rye" data-loaf="sesame rye">Choose</button></div>
+      <div class="loaf"><span><strong>Pollen Bakery</strong><br><span class="muted">Honey oat loaf, if the rye is gone</span></span><button data-shop="Pollen Bakery" data-loaf="honey oat">Choose</button></div>
+      <div class="loaf"><span><strong>Moth Window</strong><br><span class="muted">Cardamom knot, your rainy-day backup</span></span><button data-shop="Moth Window" data-loaf="cardamom knot">Choose</button></div>
+    </section>
+    <section class="card">
+      <h2>What to do</h2>
+      <p>Tap a bakery, then mark the loaf as collected. The page remembers the last Saturday plan on this phone.</p>
+      <button class="alt" id="collectBtn" disabled>Mark loaf collected</button>
+      <p id="status"></p>
+    </section>
+  </main>
+  <script>
+    const KEY = "juniper-bread-map";
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    const plan = document.getElementById("plan");
+    const status = document.getElementById("status");
+    const collectBtn = document.getElementById("collectBtn");
+    let current = saved;
+    function render() {
+      if (!current) return;
+      plan.innerHTML = `<strong>${current.shop}</strong> · ${current.loaf}<br>Then: maple oat latte, no foam. If the bench is dry, tell the river-bench joke again.`;
+      collectBtn.disabled = !!current.collected;
+      status.textContent = current.collected ? "Collected. Save the heel for Sunday toast." : "Plan saved for this Saturday.";
+    }
+    document.querySelectorAll("button[data-shop]").forEach(btn => {
+      btn.onclick = () => {
+        current = { shop: btn.dataset.shop, loaf: btn.dataset.loaf, collected: false };
+        localStorage.setItem(KEY, JSON.stringify(current));
+        render();
+      };
+    });
+    collectBtn.onclick = () => {
+      if (!current) return;
+      current.collected = true;
+      localStorage.setItem(KEY, JSON.stringify(current));
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
